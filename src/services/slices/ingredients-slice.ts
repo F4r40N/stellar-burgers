@@ -1,0 +1,45 @@
+import { getIngredientsApi } from '@api';
+import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
+
+import type { SerializedError } from '@reduxjs/toolkit';
+import type { TIngredient } from '@utils-types';
+
+export type TIngredientsState = {
+  items: TIngredient[];
+  isLoading: boolean;
+  error: SerializedError | null;
+};
+
+export const fetchIngredients = createAsyncThunk(
+  'ingredients/fetchAll',
+  getIngredientsApi
+);
+
+const initialState: TIngredientsState = {
+  items: [],
+  isLoading: true,
+  error: null,
+};
+
+const ingredientsSlice = createSlice({
+  name: 'ingredients',
+  initialState,
+  reducers: {},
+  extraReducers: (builder) => {
+    builder
+      .addCase(fetchIngredients.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(fetchIngredients.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.items = action.payload;
+      })
+      .addCase(fetchIngredients.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.error;
+      });
+  },
+});
+
+export const ingredientsReducer = ingredientsSlice.reducer;

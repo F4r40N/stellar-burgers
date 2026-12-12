@@ -2,8 +2,16 @@ import { configureStore } from '@reduxjs/toolkit';
 import { useDispatch as dispatchHook, useSelector as selectorHook } from 'react-redux';
 
 import { rootReducer } from './rootReducer';
+import {
+  feedSocketMiddleware,
+  profileOrdersSocketMiddleware,
+} from './socket-middleware';
+
 const store = configureStore({
   reducer: rootReducer,
+  middleware: (getDefaultMiddleware) =>
+    getDefaultMiddleware().concat(feedSocketMiddleware, profileOrdersSocketMiddleware),
+  devTools: import.meta.env.DEV,
 });
 
 export type RootState = ReturnType<typeof rootReducer>;

@@ -1,24 +1,32 @@
-import { resetPasswordApi } from '@api';
 import { ResetPasswordUI } from '@ui-pages';
 import { type SyntheticEvent, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
+import { useDispatch } from '@services/store';
+
+import { resetPassword } from '../../services/slices/user-slice';
+import { getThunkErrorMessage } from '../../services/ws';
+
 export const ResetPassword = (): React.JSX.Element => {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const [password, setPassword] = useState('');
   const [token, setToken] = useState('');
   const [error, setError] = useState<Error | null>(null);
 
   const handleSubmit = (e: SyntheticEvent): void => {
     e.preventDefault();
-
     setError(null);
-    void resetPasswordApi({ password, token })
+
+    void dispatch(resetPassword({ password, token }))
+      .unwrap()
       .then(() => {
         localStorage.removeItem('resetPassword');
         void navigate('/login');
       })
-      .catch((err: Error) => setError(err));
+      .catch((err: unknown) => {
+        setError(new Error(getThunkErrorMessage(err)));
+      });
   };
 
   useEffect(() => {
