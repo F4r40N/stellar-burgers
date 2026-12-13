@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { useDispatch } from '@services/store';
 
 import { forgotPassword } from '../../services/slices/user-slice';
-import { getThunkErrorMessage } from '../../services/ws';
+import { getThunkErrorMessage } from '../../services/utils';
 
 export const ForgotPassword = (): React.JSX.Element => {
   const [email, setEmail] = useState('');

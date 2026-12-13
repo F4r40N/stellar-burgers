@@ -25,19 +25,10 @@ import {
   selectIngredients,
   selectIngredientsError,
   selectIngredientsLoading,
-  selectIsAuthChecked,
-  selectUser,
 } from '@services/selectors';
-import {
-  feedWsConnect,
-  feedWsDisconnect,
-  profileOrdersWsConnect,
-  profileOrdersWsDisconnect,
-} from '@services/slices/feed-slice';
 import { fetchIngredients } from '@services/slices/ingredients-slice';
 import { checkUserAuth } from '@services/slices/user-slice';
 import { useDispatch, useSelector } from '@services/store';
-import { FEED_WS_URL, getProfileOrdersWsUrl } from '@services/ws';
 
 import { ProtectedRoute } from '../protected-route/protected-route';
 
@@ -70,31 +61,11 @@ const App = (): React.JSX.Element => {
   const ingredients = useSelector(selectIngredients);
   const isIngredientsLoading = useSelector(selectIngredientsLoading);
   const ingredientsError = useSelector(selectIngredientsError);
-  const user = useSelector(selectUser);
-  const isAuthChecked = useSelector(selectIsAuthChecked);
 
   useEffect(() => {
     void dispatch(fetchIngredients());
     void dispatch(checkUserAuth());
-    dispatch(feedWsConnect(FEED_WS_URL));
-
-    return (): void => {
-      dispatch(feedWsDisconnect());
-    };
   }, [dispatch]);
-
-  useEffect(() => {
-    if (isAuthChecked && user) {
-      const url = getProfileOrdersWsUrl();
-      if (url) dispatch(profileOrdersWsConnect(url));
-    } else {
-      dispatch(profileOrdersWsDisconnect());
-    }
-
-    return (): void => {
-      dispatch(profileOrdersWsDisconnect());
-    };
-  }, [dispatch, isAuthChecked, user]);
 
   return (
     <div className={styles.app}>

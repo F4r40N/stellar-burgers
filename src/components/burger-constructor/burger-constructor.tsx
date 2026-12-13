@@ -11,6 +11,7 @@ import {
   selectOrderRequest,
   selectUser,
 } from '../../services/selectors';
+import { fetchFeeds, fetchUserOrders } from '../../services/slices/feed-slice';
 import { clearOrder, createOrder } from '../../services/slices/order-slice';
 
 import type { TConstructorIngredient } from '@utils-types';
@@ -40,7 +41,13 @@ export const BurgerConstructor = (): React.JSX.Element | null => {
         ...constructorItems.ingredients.map((item) => item._id),
         bunId,
       ])
-    );
+    )
+      .unwrap()
+      .then(() => {
+        void dispatch(fetchFeeds());
+        void dispatch(fetchUserOrders());
+      })
+      .catch(() => undefined);
   };
 
   const closeOrderModal = (): void => {

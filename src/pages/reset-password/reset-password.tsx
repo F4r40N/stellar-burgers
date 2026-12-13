@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { useDispatch } from '@services/store';
 
 import { resetPassword } from '../../services/slices/user-slice';
-import { getThunkErrorMessage } from '../../services/ws';
+import { getThunkErrorMessage } from '../../services/utils';
 
 export const ResetPassword = (): React.JSX.Element => {
   const navigate = useNavigate();

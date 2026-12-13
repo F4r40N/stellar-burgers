@@ -1,9 +1,8 @@
 import { getFeedsApi, getOrdersApi } from '@api';
-import { createAction, createAsyncThunk, createSlice } from '@reduxjs/toolkit';
+import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 
 import { logoutUser } from './user-slice';
 
-import type { TFeedWsMessage, TProfileOrdersWsMessage } from '../ws';
 import type { TOrder } from '@utils-types';
 
 type TFeedSliceState = {
@@ -17,16 +16,6 @@ type TFeedSliceState = {
   isProfileOrdersLoaded: boolean;
   profileOrdersError: string | null;
 };
-
-export const feedWsConnect = createAction<string>('feed/wsConnect');
-export const feedWsDisconnect = createAction('feed/wsDisconnect');
-export const feedWsMessage = createAction<TFeedWsMessage>('feed/wsMessage');
-
-export const profileOrdersWsConnect = createAction<string>('profileOrders/wsConnect');
-export const profileOrdersWsDisconnect = createAction('profileOrders/wsDisconnect');
-export const profileOrdersWsMessage = createAction<TProfileOrdersWsMessage>(
-  'profileOrders/wsMessage'
-);
 
 export const fetchFeeds = createAsyncThunk('feed/fetchAll', async () => {
   const data = await getFeedsApi();
@@ -71,13 +60,6 @@ const feedSlice = createSlice({
         state.isLoading = false;
         state.error = action.error.message ?? 'Не удалось загрузить ленту заказов';
       })
-      .addCase(feedWsMessage, (state, action) => {
-        state.isLoading = false;
-        state.error = null;
-        state.orders = action.payload.orders;
-        state.total = action.payload.total;
-        state.totalToday = action.payload.totalToday;
-      })
       .addCase(fetchUserOrders.pending, (state) => {
         state.isProfileOrdersLoading = true;
         state.profileOrdersError = null;
@@ -92,12 +74,6 @@ const feedSlice = createSlice({
         state.isProfileOrdersLoaded = true;
         state.profileOrdersError =
           action.error.message ?? 'Не удалось загрузить историю заказов';
-      })
-      .addCase(profileOrdersWsMessage, (state, action) => {
-        state.isProfileOrdersLoading = false;
-        state.isProfileOrdersLoaded = true;
-        state.profileOrdersError = null;
-        state.profileOrders = action.payload.orders;
       })
       .addCase(logoutUser.fulfilled, (state) => {
         state.profileOrders = [];
