@@ -19,11 +19,13 @@ type Story = StoryObj<typeof meta>;
 export const LoggedIn: Story = {
   args: {
     userName: 'John Doe',
+    isConstructorHighlighted: false,
   },
 };
 
 export const LoggedOut: Story = {
   args: {
     userName: undefined,
+    isConstructorHighlighted: false,
   },
 };

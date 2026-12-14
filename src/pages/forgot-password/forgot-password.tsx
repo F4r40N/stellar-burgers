@@ -1,17 +1,19 @@
 import { ForgotPasswordUI } from '@ui-pages';
 import { useState, type SyntheticEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
+import { forgotPassword } from '@services/slices/user-slice';
 import { useDispatch } from '@services/store';
-
-import { forgotPassword } from '../../services/slices/user-slice';
-import { getThunkErrorMessage } from '../../services/utils';
+import { getThunkErrorMessage } from '@services/utils';
+import { getAuthRedirectState } from '@utils/auth-redirect';
 
 export const ForgotPassword = (): React.JSX.Element => {
   const [email, setEmail] = useState('');
   const [error, setError] = useState<Error | null>(null);
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
+  const linkState = getAuthRedirectState(location.state);
 
   const handleSubmit = (e: SyntheticEvent): void => {
     e.preventDefault();
@@ -21,7 +23,7 @@ export const ForgotPassword = (): React.JSX.Element => {
       .unwrap()
       .then(() => {
         localStorage.setItem('resetPassword', 'true');
-        void navigate('/reset-password', { replace: true });
+        void navigate('/reset-password', { replace: true, state: linkState });
       })
       .catch((err: unknown) => {
         setError(new Error(getThunkErrorMessage(err)));
@@ -34,6 +36,7 @@ export const ForgotPassword = (): React.JSX.Element => {
       email={email}
       setEmail={setEmail}
       handleSubmit={handleSubmit}
+      linkState={linkState}
     />
   );
 };

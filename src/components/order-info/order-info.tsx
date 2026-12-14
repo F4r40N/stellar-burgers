@@ -2,16 +2,16 @@ import { OrderInfoUI, Preloader } from '@ui';
 import { useEffect, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 
-import { useDispatch, useSelector } from '@services/store';
-
 import {
   selectCurrentOrder,
   selectFeedOrders,
   selectIngredients,
   selectOrderLoadError,
+  selectOrderLoading,
   selectProfileOrders,
-} from '../../services/selectors';
-import { fetchOrderByNumber } from '../../services/slices/order-slice';
+} from '@services/selectors';
+import { fetchOrderByNumber } from '@services/slices/order-slice';
+import { useDispatch, useSelector } from '@services/store';
 
 import type { TIngredient, TOrder } from '@utils-types';
 
@@ -26,6 +26,7 @@ export const OrderInfo = (): React.JSX.Element => {
   const feedOrders = useSelector(selectFeedOrders);
   const profileOrders = useSelector(selectProfileOrders);
   const currentOrder = useSelector(selectCurrentOrder);
+  const isLoading = useSelector(selectOrderLoading);
   const loadError = useSelector(selectOrderLoadError);
 
   const orderFromList = useMemo(() => {
@@ -81,7 +82,7 @@ export const OrderInfo = (): React.JSX.Element => {
   }, [orderData, ingredients]);
 
   if (!orderInfo) {
-    if (loadError) {
+    if (loadError && !isLoading) {
       return <p className="text text_type_main-medium">{loadError}</p>;
     }
 

@@ -1,22 +1,23 @@
 import { FeedInfoUI } from '@ui';
 
-import { useSelector } from '@services/store';
-
 import {
   selectFeedError,
   selectFeedLoading,
   selectFeedOrders,
   selectFeedTotal,
   selectFeedTotalToday,
-} from '../../services/selectors';
+} from '@services/selectors';
+import { useSelector } from '@services/store';
 
 import type { TFeedState, TOrder } from '@utils-types';
+
+const ORDERS_STATUS_LIMIT = 20;
 
 const getOrders = (orders: TOrder[], status: string): number[] =>
   orders
     .filter((item) => item.status === status)
     .map((item) => item.number)
-    .slice(0, 20);
+    .slice(0, ORDERS_STATUS_LIMIT);
 
 export const FeedInfo = (): React.JSX.Element => {
   const orders = useSelector(selectFeedOrders);
@@ -37,7 +38,7 @@ export const FeedInfo = (): React.JSX.Element => {
   const pendingOrders = [
     ...getOrders(orders, 'pending'),
     ...getOrders(orders, 'created'),
-  ].slice(0, 20);
+  ].slice(0, ORDERS_STATUS_LIMIT);
 
   return (
     <FeedInfoUI readyOrders={readyOrders} pendingOrders={pendingOrders} feed={feed} />

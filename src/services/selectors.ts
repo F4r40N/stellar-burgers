@@ -31,6 +31,10 @@ export const selectCurrentOrder = (state: RootState): TOrder | null =>
 export const selectOrderLoadError = (state: RootState): string | null =>
   state.order.loadError;
 
+export const selectOrderLoading = (state: RootState): boolean => state.order.isLoading;
+
+export const selectOrderError = (state: RootState): string | null => state.order.error;
+
 export const selectFeedOrders = (state: RootState): TOrder[] => state.feed.orders;
 
 export const selectFeedTotal = (state: RootState): number => state.feed.total;
@@ -43,6 +47,9 @@ export const selectFeedError = (state: RootState): string | null => state.feed.e
 
 export const selectProfileOrders = (state: RootState): TOrder[] =>
   state.feed.profileOrders;
+
+export const selectProfileOrdersLoading = (state: RootState): boolean =>
+  state.feed.isProfileOrdersLoading;
 
 export const selectProfileOrdersLoaded = (state: RootState): boolean =>
   state.feed.isProfileOrdersLoaded;

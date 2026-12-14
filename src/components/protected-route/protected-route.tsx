@@ -1,34 +1,13 @@
 import { Preloader } from '@ui';
 import { Navigate, useLocation } from 'react-router-dom';
 
+import { selectIsAuthChecked, selectUser } from '@services/selectors';
 import { useSelector } from '@services/store';
-
-import { selectIsAuthChecked, selectUser } from '../../services/selectors';
+import { getAuthRedirectState } from '@utils/auth-redirect';
 
 type ProtectedRouteProps = {
   onlyUnAuth?: boolean;
   children: React.JSX.Element;
-};
-
-const getFromPath = (state: unknown): string => {
-  if (typeof state !== 'object' || state === null || !('from' in state)) {
-    return '/';
-  }
-
-  const { from } = state;
-  if (typeof from !== 'object' || from === null || !('pathname' in from)) {
-    return '/';
-  }
-
-  if (
-    typeof from.pathname !== 'string' ||
-    !from.pathname ||
-    from.pathname === '/login'
-  ) {
-    return '/';
-  }
-
-  return from.pathname;
 };
 
 export const ProtectedRoute = ({
@@ -48,7 +27,8 @@ export const ProtectedRoute = ({
   }
 
   if (onlyUnAuth && user) {
-    return <Navigate to={getFromPath(location.state)} replace />;
+    const fromPath = getAuthRedirectState(location.state)?.from.pathname ?? '/';
+    return <Navigate to={fromPath} replace />;
   }
 
   return children;

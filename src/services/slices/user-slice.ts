@@ -23,11 +23,7 @@ type TUserState = {
   updateUserError: string | null;
 };
 
-type TAuthPayload = {
-  accessToken: string;
-  refreshToken: string;
-  user: TUser;
-};
+type TAuthPayload = Awaited<ReturnType<typeof loginUserApi>>;
 
 const persistTokens = (accessToken: string, refreshTokenValue: string): void => {
   setCookie('accessToken', accessToken);
@@ -37,6 +33,17 @@ const persistTokens = (accessToken: string, refreshTokenValue: string): void => 
 const clearTokens = (): void => {
   deleteCookie('accessToken');
   localStorage.removeItem('refreshToken');
+};
+
+const isAuthTokenError = (error: unknown): boolean => {
+  const message = error instanceof Error ? error.message : String(error);
+  return (
+    message === 'jwt expired' ||
+    message === 'jwt malformed' ||
+    message === 'Token is invalid' ||
+    message === 'invalid token' ||
+    message.toLowerCase().includes('token')
+  );
 };
 
 const authUser = (data: TAuthPayload): TUser => {
@@ -54,20 +61,27 @@ export const loginUser = createAsyncThunk('user/login', async (data: TLoginData)
 );
 
 export const checkUserAuth = createAsyncThunk('user/checkAuth', async () => {
+  if (!getCookie('accessToken') && !localStorage.getItem('refreshToken')) {
+    return null;
+  }
+
   try {
     if (!getCookie('accessToken')) {
-      if (!localStorage.getItem('refreshToken')) return null;
       await refreshToken();
     }
 
-    if (!getCookie('accessToken')) return null;
-
     const data = await getUserApi();
-    if (!data.success) return null;
+    if (!data.success) {
+      clearTokens();
+      return null;
+    }
+
     return data.user;
-  } catch {
-    clearTokens();
-    return null;
+  } catch (error) {
+    if (isAuthTokenError(error)) {
+      clearTokens();
+    }
+    throw error;
   }
 });
 

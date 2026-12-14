@@ -2,18 +2,19 @@ import { Preloader } from '@ui';
 import { ProfileOrdersUI } from '@ui-pages';
 import { useEffect } from 'react';
 
-import { useDispatch, useSelector } from '@services/store';
-
 import {
   selectProfileOrders,
   selectProfileOrdersError,
   selectProfileOrdersLoaded,
-} from '../../services/selectors';
-import { fetchUserOrders } from '../../services/slices/feed-slice';
+  selectProfileOrdersLoading,
+} from '@services/selectors';
+import { fetchUserOrders } from '@services/slices/feed-slice';
+import { useDispatch, useSelector } from '@services/store';
 
 export const ProfileOrders = (): React.JSX.Element => {
   const dispatch = useDispatch();
   const orders = useSelector(selectProfileOrders);
+  const isLoading = useSelector(selectProfileOrdersLoading);
   const isLoaded = useSelector(selectProfileOrdersLoaded);
   const error = useSelector(selectProfileOrdersError);
 
@@ -21,7 +22,7 @@ export const ProfileOrders = (): React.JSX.Element => {
     void dispatch(fetchUserOrders());
   }, [dispatch]);
 
-  if (!isLoaded) {
+  if (isLoading || !isLoaded) {
     return <Preloader />;
   }
 

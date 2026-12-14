@@ -3,13 +3,9 @@ import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 
 import { logoutUser } from './user-slice';
 
-import type { TOrder } from '@utils-types';
+import type { TFeedState, TOrder } from '@utils-types';
 
-type TFeedSliceState = {
-  orders: TOrder[];
-  total: number;
-  totalToday: number;
-  isLoading: boolean;
+type TFeedSliceState = Omit<TFeedState, 'error'> & {
   error: string | null;
   profileOrders: TOrder[];
   isProfileOrdersLoading: boolean;
