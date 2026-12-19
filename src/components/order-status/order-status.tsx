@@ -6,6 +6,7 @@ const STATUS_TEXT: Record<string, string | undefined> = {
   pending: 'Готовится',
   done: 'Выполнен',
   created: 'Создан',
+  cancelled: 'Отменён',
 };
 
 const STATUS_COLOR: Record<string, string | undefined> = {

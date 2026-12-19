@@ -1,23 +1,47 @@
-import { Preloader, OrderInfoUI } from '@ui';
-import { useMemo } from 'react';
+import { OrderInfoUI, Preloader } from '@ui';
+import { useEffect, useMemo } from 'react';
+import { useParams } from 'react-router-dom';
 
-import type { TIngredient } from '@utils-types';
+import {
+  selectCurrentOrder,
+  selectFeedOrders,
+  selectIngredients,
+  selectOrderLoadError,
+  selectOrderLoading,
+  selectProfileOrders,
+} from '@services/selectors';
+import { fetchOrderByNumber } from '@services/slices/order-slice';
+import { useDispatch, useSelector } from '@services/store';
+
+import type { TIngredient, TOrder } from '@utils-types';
+
+const findOrder = (orders: TOrder[], number: number): TOrder | null =>
+  orders.find((order) => order.number === number) ?? null;
 
 export const OrderInfo = (): React.JSX.Element => {
-  /** TODO: взять переменные orderData и ingredients из стора */
-  const orderData = {
-    createdAt: '',
-    ingredients: [],
-    _id: '',
-    status: '',
-    name: '',
-    updatedAt: 'string',
-    number: 0,
-  };
+  const { number } = useParams();
+  const dispatch = useDispatch();
+  const orderNumber = Number(number);
+  const ingredients = useSelector(selectIngredients);
+  const feedOrders = useSelector(selectFeedOrders);
+  const profileOrders = useSelector(selectProfileOrders);
+  const currentOrder = useSelector(selectCurrentOrder);
+  const isLoading = useSelector(selectOrderLoading);
+  const loadError = useSelector(selectOrderLoadError);
 
-  const ingredients: TIngredient[] = [];
+  const orderFromList = useMemo(() => {
+    if (!Number.isFinite(orderNumber)) return null;
+    return findOrder(feedOrders, orderNumber) ?? findOrder(profileOrders, orderNumber);
+  }, [feedOrders, profileOrders, orderNumber]);
 
-  /* Готовим данные для отображения */
+  const orderData =
+    orderFromList ?? (currentOrder?.number === orderNumber ? currentOrder : null);
+
+  useEffect(() => {
+    if (!Number.isFinite(orderNumber) || orderFromList) return;
+    void dispatch(fetchOrderByNumber(orderNumber));
+  }, [dispatch, orderFromList, orderNumber]);
+
   const orderInfo = useMemo(() => {
     if (!orderData || !ingredients.length) return null;
 
@@ -58,6 +82,10 @@ export const OrderInfo = (): React.JSX.Element => {
   }, [orderData, ingredients]);
 
   if (!orderInfo) {
+    if (loadError && !isLoading) {
+      return <p className="text text_type_main-medium">{loadError}</p>;
+    }
+
     return <Preloader />;
   }
 

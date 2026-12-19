@@ -17,8 +17,15 @@
 
 .link {
   display: flex;
+  flex-shrink: 0;
+  align-items: center;
   color: var(--text-inactive-color);
+  white-space: nowrap;
   text-decoration: none;
+}
+
+.link p {
+  color: inherit;
 }
 
 .link_active {

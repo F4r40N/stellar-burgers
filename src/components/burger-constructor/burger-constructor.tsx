@@ -1,44 +1,88 @@
 import { BurgerConstructorUI } from '@ui';
 import { useMemo } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 
-import type { TConstructorIngredient, TConstructorState, TOrder } from '@utils-types';
+import {
+  selectConstructorItems,
+  selectIsAuthChecked,
+  selectOrderError,
+  selectOrderModalData,
+  selectOrderRequest,
+  selectUser,
+} from '@services/selectors';
+import { fetchFeeds, fetchUserOrders } from '@services/slices/feed-slice';
+import { clearOrder, createOrder } from '@services/slices/order-slice';
+import { useDispatch, useSelector } from '@services/store';
+
+import type { TConstructorIngredient } from '@utils-types';
 
 export const BurgerConstructor = (): React.JSX.Element | null => {
-  /** TODO: Взять переменные constructorItems, orderRequest и orderModalData из стора */
-  const constructorItems: TConstructorState = {
-    bun: null,
-    ingredients: [],
-  };
-  const orderRequest = false;
-  const orderModalData: TOrder | null = null;
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const constructorItems = useSelector(selectConstructorItems);
+  const orderRequest = useSelector(selectOrderRequest);
+  const orderModalData = useSelector(selectOrderModalData);
+  const orderError = useSelector(selectOrderError);
+  const user = useSelector(selectUser);
+  const isAuthChecked = useSelector(selectIsAuthChecked);
 
   const onOrderClick = (): void => {
-    if (!constructorItems.bun || orderRequest) return;
-    // TODO: Оформить заказ
+    if (!constructorItems.bun || orderRequest || !isAuthChecked) return;
+
+    if (!user) {
+      void navigate('/login', { state: { from: location } });
+      return;
+    }
+
+    const bunId = constructorItems.bun._id;
+    void dispatch(
+      createOrder([
+        bunId,
+        ...constructorItems.ingredients.map((item) => item._id),
+        bunId,
+      ])
+    )
+      .unwrap()
+      .then(() => {
+        void dispatch(fetchFeeds());
+        void dispatch(fetchUserOrders());
+      })
+      .catch(() => undefined);
   };
 
   const closeOrderModal = (): void => {
-    // TODO: Закрыть модальное окно и сбросить заказ
+    dispatch(clearOrder());
   };
 
   const price = useMemo(
     () =>
       (constructorItems.bun ? constructorItems.bun.price * 2 : 0) +
       constructorItems.ingredients.reduce(
-        (s: number, v: TConstructorIngredient) => s + v.price,
+        (sum: number, item: TConstructorIngredient) => sum + item.price,
         0
       ),
     [constructorItems]
   );
 
   return (
-    <BurgerConstructorUI
-      price={price}
-      orderRequest={orderRequest}
-      constructorItems={constructorItems}
-      orderModalData={orderModalData}
-      onOrderClick={onOrderClick}
-      closeOrderModal={closeOrderModal}
-    />
+    <>
+      <BurgerConstructorUI
+        price={price}
+        orderRequest={orderRequest}
+        constructorItems={constructorItems}
+        orderModalData={orderModalData}
+        onOrderClick={onOrderClick}
+        closeOrderModal={closeOrderModal}
+      />
+      {orderError && (
+        <p
+          className="text text_type_main-default mt-4 mr-4"
+          style={{ color: '#e52b1a' }}
+        >
+          {orderError}
+        </p>
+      )}
+    </>
   );
 };

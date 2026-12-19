@@ -25,6 +25,9 @@
 }
 
 .detailPageWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   margin: 120px auto;
 }
 
