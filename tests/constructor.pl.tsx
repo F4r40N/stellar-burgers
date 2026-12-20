@@ -34,14 +34,14 @@ const mockBackend = async (page: Page, files: string[]): Promise<void> => {
 };
 
 const addIngredientByName = async (page: Page, name: string): Promise<void> => {
-  const card = page.getByRole('listitem').filter({ hasText: name });
+  const card = page.getByTestId('ingredient-card').filter({ hasText: name });
   await card.getByRole('button', { name: 'Добавить' }).click();
 };
 
-const constructorSection = (page: Page): ReturnType<Page['locator']> =>
-  page.locator('section').filter({
-    has: page.getByRole('button', { name: 'Оформить заказ' }),
-  });
+const constructorSection = (page: Page): ReturnType<Page['getByTestId']> =>
+  page.getByTestId('burger-constructor');
+
+const modalRoot = (page: Page): ReturnType<Page['locator']> => page.locator('#modals');
 
 const openConstructor = async (page: Page): Promise<void> => {
   await page.goto('/');
@@ -55,22 +55,26 @@ test.describe('Конструктор бургера: добавление ин�
   });
 
   test('добавляет булку из списка в конструктор', async ({ page }) => {
-    await expect(page.getByText('Выберите булки')).toHaveCount(2);
+    const constructor = constructorSection(page);
+
+    await expect(constructor.getByText('Выберите булки')).toHaveCount(2);
 
     await addIngredientByName(page, BUN_NAME);
 
-    await expect(page.getByText(`${BUN_NAME} (верх)`)).toBeVisible();
-    await expect(page.getByText(`${BUN_NAME} (низ)`)).toBeVisible();
-    await expect(page.getByText('Выберите булки')).toHaveCount(0);
+    await expect(constructor.getByText(`${BUN_NAME} (верх)`)).toBeVisible();
+    await expect(constructor.getByText(`${BUN_NAME} (низ)`)).toBeVisible();
+    await expect(constructor.getByText('Выберите булки')).toHaveCount(0);
   });
 
   test('добавляет начинку из списка в конструктор', async ({ page }) => {
-    await expect(page.getByText('Выберите начинку')).toBeVisible();
+    const constructor = constructorSection(page);
+
+    await expect(constructor.getByText('Выберите начинку')).toBeVisible();
 
     await addIngredientByName(page, FILLING_NAME);
 
-    await expect(constructorSection(page).getByText(FILLING_NAME)).toBeVisible();
-    await expect(page.getByText('Выберите начинку')).toHaveCount(0);
+    await expect(constructor.getByText(FILLING_NAME)).toBeVisible();
+    await expect(constructor.getByText('Выберите начинку')).toHaveCount(0);
   });
 });
 
@@ -83,7 +87,7 @@ test.describe('Конструктор бургера: модальное окн�
   test('открывает модальное окно с данными выбранного ингредиента', async ({ page }) => {
     await page.getByRole('link', { name: new RegExp(BUN_NAME) }).click();
 
-    const modal = page.locator('#modals');
+    const modal = modalRoot(page);
 
     await expect(
       modal.getByRole('heading', { name: 'Детали ингредиента' })
@@ -97,29 +101,35 @@ test.describe('Конструктор бургера: модальное окн�
 
   test('закрывает модальное окно ингредиента по клику на крестик', async ({ page }) => {
     await page.getByRole('link', { name: new RegExp(BUN_NAME) }).click();
+
+    const modal = modalRoot(page);
+
     await expect(
-      page.getByRole('heading', { name: 'Детали ингредиента' })
+      modal.getByRole('heading', { name: 'Детали ингредиента' })
     ).toBeVisible();
 
-    await page.getByRole('button', { name: 'Закрыть' }).click();
+    await modal.getByRole('button', { name: 'Закрыть' }).click();
 
-    await expect(page.getByRole('heading', { name: 'Детали ингредиента' })).toHaveCount(
+    await expect(modal.getByRole('heading', { name: 'Детали ингредиента' })).toHaveCount(
       0
     );
-    await expect(page.getByRole('heading', { name: BUN_NAME })).toHaveCount(0);
+    await expect(modal.getByRole('heading', { name: BUN_NAME })).toHaveCount(0);
   });
 
   test('закрывает модальное окно ингредиента по клику на оверлей', async ({ page }) => {
     await page.getByRole('link', { name: new RegExp(BUN_NAME) }).click();
+
+    const modal = modalRoot(page);
+
     await expect(
-      page.getByRole('heading', { name: 'Детали ингредиента' })
+      modal.getByRole('heading', { name: 'Детали ингредиента' })
     ).toBeVisible();
 
-    await page.locator('[class*="modal-overlay__overlay"]').click({
+    await modal.getByTestId('modal-overlay').click({
       position: { x: 8, y: 8 },
     });
 
-    await expect(page.getByRole('heading', { name: 'Детали ингредиента' })).toHaveCount(
+    await expect(modal.getByRole('heading', { name: 'Детали ингредиента' })).toHaveCount(
       0
     );
   });
@@ -143,22 +153,26 @@ test.describe('Конструктор бургера: создание зака�
   });
 
   test('оформляет заказ, показывает номер и очищает конструктор', async ({ page }) => {
+    const constructor = constructorSection(page);
+    const modal = modalRoot(page);
+
     await addIngredientByName(page, BUN_NAME);
     await addIngredientByName(page, FILLING_NAME);
 
-    await expect(page.getByText(`${BUN_NAME} (верх)`)).toBeVisible();
-    await expect(constructorSection(page).getByText(FILLING_NAME)).toBeVisible();
+    await expect(constructor.getByText(`${BUN_NAME} (верх)`)).toBeVisible();
+    await expect(constructor.getByText(FILLING_NAME)).toBeVisible();
 
-    await page.getByRole('button', { name: 'Оформить заказ' }).click();
+    await constructor.getByRole('button', { name: 'Оформить заказ' }).click();
 
-    await expect(page.getByText(ORDER_NUMBER, { exact: true })).toBeVisible();
-    await expect(page.getByText('идентификатор заказа')).toBeVisible();
-    await expect(page.getByText('Выберите булки')).toHaveCount(2);
-    await expect(page.getByText('Выберите начинку')).toBeVisible();
+    await expect(modal.getByText(ORDER_NUMBER, { exact: true })).toBeVisible();
+    await expect(modal.getByText('идентификатор заказа')).toBeVisible();
+    await expect(constructor.getByText('Выберите булки')).toHaveCount(2);
+    await expect(constructor.getByText('Выберите начинку')).toBeVisible();
 
-    await page.getByRole('button', { name: 'Закрыть' }).click();
+    await modal.getByRole('button', { name: 'Закрыть' }).click();
 
-    await expect(page.getByText('идентификатор заказа')).toHaveCount(0);
-    await expect(page.getByText(ORDER_NUMBER, { exact: true })).toHaveCount(0);
+    await expect(modal.getByText('идентификатор заказа')).toHaveCount(0);
+    await expect(modal.getByText(ORDER_NUMBER, { exact: true })).toHaveCount(0);
+    await expect(modal.getByTestId('modal')).toHaveCount(0);
   });
 });

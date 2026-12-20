@@ -1,4 +1,8 @@
-import { fetchIngredients, ingredientsReducer } from '../ingredients-slice';
+import {
+  fetchIngredients,
+  initialState,
+  ingredientsReducer,
+} from '../ingredients-slice';
 
 import type { TIngredient } from '@utils-types';
 
@@ -14,12 +18,6 @@ const bun: TIngredient = {
   image: 'bun.png',
   image_large: 'bun-large.png',
   image_mobile: 'bun-mobile.png',
-};
-
-const initialState = {
-  items: [] as TIngredient[],
-  isLoading: true,
-  error: null,
 };
 
 describe('ingredientsReducer', () => {

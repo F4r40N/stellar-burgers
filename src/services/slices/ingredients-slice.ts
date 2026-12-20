@@ -15,7 +15,7 @@ export const fetchIngredients = createAsyncThunk(
   getIngredientsApi
 );
 
-const initialState: TIngredientsState = {
+export const initialState: TIngredientsState = {
   items: [],
   isLoading: true,
   error: null,

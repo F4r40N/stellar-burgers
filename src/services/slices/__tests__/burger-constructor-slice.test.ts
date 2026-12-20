@@ -1,6 +1,7 @@
 import {
   addIngredient,
   burgerConstructorReducer,
+  initialState,
   moveIngredient,
   removeIngredient,
 } from '../burger-constructor-slice';
@@ -70,10 +71,9 @@ const order: TOrder = {
 
 describe('burgerConstructorReducer', () => {
   it('возвращает начальное состояние для неизвестного экшена', (): void => {
-    expect(burgerConstructorReducer(undefined, { type: 'UNKNOWN' })).toEqual({
-      bun: null,
-      ingredients: [],
-    });
+    expect(burgerConstructorReducer(undefined, { type: 'UNKNOWN' })).toEqual(
+      initialState
+    );
   });
 
   it('добавляет булку в конструктор', (): void => {
@@ -127,9 +127,6 @@ describe('burgerConstructorReducer', () => {
       createOrder.fulfilled(order, 'request-id', [bun._id, filling._id, bun._id])
     );
 
-    expect(state).toEqual({
-      bun: null,
-      ingredients: [],
-    });
+    expect(state).toEqual(initialState);
   });
 });
